@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BetStatus {
+  OPEN
+  CLOSED
+  RESOLVED
+  CANCELED
+}
+
+enum HandStatus {
+  PLAYING
+  STAND
+  BUST
+  WON
+  LOST
+  PUSH
+  BLACKJACK
+}
+
+enum TxReason {
+  SIGNUP_BONUS
+  WAGER_DEBIT
+  WAGER_REFUND
+  WAGER_PAYOUT
+  BLACKJACK_BET
+  BLACKJACK_PAYOUT
+  BLACKJACK_REFUND
+  ADMIN_ADJUST
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  gold         Int      @default(1000)
+  createdAt    DateTime @default(now())
+
+  groupsOwned  Group[]         @relation("group_owner")
+  memberships  GroupMember[]
+  createdBets  Bet[]           @relation("bet_creator")
+  wagers       Wager[]
+  hands        BlackjackHand[]
+  txns         Transaction[]
+
+  @@map("users")
+}
+
+model Group {
+  id        String   @id @default(cuid())
+  name      String
+  ownerId   String
+  joinCode  String   @unique
+  createdAt DateTime @default(now())
+
+  owner   User          @relation("group_owner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members GroupMember[]
+  bets    Bet[]
+
+  @@map("groups")
+}
+
+model GroupMember {
+  groupId  String
+  userId   String
+  joinedAt DateTime @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@map("group_members")
+}
+
+model Bet {
+  id               String     @id @default(cuid())
+  title            String
+  description      String?
+  groupId          String?
+  createdById      String?
+  isPublic         Boolean    @default(false)
+  category         String?
+  closesAt         DateTime
+  status           BetStatus  @default(OPEN)
+  resolvedAt       DateTime?
+  resolvedOptionId String?
+  createdAt        DateTime   @default(now())
+
+  group     Group?      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy User?       @relation("bet_creator", fields: [createdById], references: [id], onDelete: SetNull)
+  options   BetOption[]
+  wagers    Wager[]
+
+  @@index([groupId])
+  @@index([isPublic, status])
+  @@map("bets")
+}
+
+model BetOption {
+  id       String @id @default(cuid())
+  betId    String
+  label    String
+  position Int
+
+  bet    Bet     @relation(fields: [betId], references: [id], onDelete: Cascade)
+  wagers Wager[]
+
+  @@index([betId])
+  @@map("bet_options")
+}
+
+model Wager {
+  id        String   @id @default(cuid())
+  betId     String
+  optionId  String
+  userId    String
+  amount    Int
+  payout    Int?
+  createdAt DateTime @default(now())
+
+  bet    Bet       @relation(fields: [betId], references: [id], onDelete: Cascade)
+  option BetOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([betId])
+  @@map("wagers")
+}
+
+model BlackjackHand {
+  id         String     @id @default(cuid())
+  userId     String
+  bet        Int
+  state      Json
+  status     HandStatus @default(PLAYING)
+  payout     Int?
+  createdAt  DateTime   @default(now())
+  finishedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("blackjack_hands")
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  userId    String
+  delta     Int
+  reason    TxReason
+  ref       String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("transactions")
+}

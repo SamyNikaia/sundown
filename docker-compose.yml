@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sundown_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sundown
+      POSTGRES_PASSWORD: sundown_dev
+      POSTGRES_DB: sundown
+    ports:
+      - "5433:5432"
+    volumes:
+      - sundown_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sundown -d sundown"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  sundown_db_data:
