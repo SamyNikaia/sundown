@@ -11,17 +11,8 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className={
-        'inline-flex items-center justify-center rounded-full bg-gradient-to-b from-gold-300 to-gold-500 px-5 py-2.5 ' +
-        'text-sm font-semibold uppercase tracking-[0.18em] text-ink-950 shadow-gold transition ' +
-        'hover:from-gold-100 hover:to-gold-300 disabled:cursor-not-allowed disabled:opacity-60 ' +
-        className
-      }
-    >
-      {pending ? (pendingLabel ?? 'Working…') : children}
+    <button type="submit" disabled={pending} className={'btn-gold ' + className}>
+      {pending ? (pendingLabel ?? 'En cours…') : children}
     </button>
   );
 }
@@ -35,16 +26,7 @@ export function GhostButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      type={type}
-      disabled={pending}
-      className={
-        'inline-flex items-center justify-center rounded-full border border-cream/25 px-4 py-2 ' +
-        'text-sm uppercase tracking-[0.18em] text-cream/85 transition hover:border-gold-300/60 hover:text-gold-100 ' +
-        'disabled:cursor-not-allowed disabled:opacity-60 ' +
-        className
-      }
-    >
+    <button type={type} disabled={pending} className={'btn-ghost ' + className}>
       {children}
     </button>
   );
@@ -53,7 +35,7 @@ export function GhostButton({
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p className="rounded-lg border border-hotpink/40 bg-hotpink/10 px-3 py-2 text-sm text-hotpink animate-rise">
+    <p className="rounded-lg border border-rose-500/45 bg-rose-500/10 px-3 py-2 text-sm text-rose-700 animate-rise">
       {message}
     </p>
   );

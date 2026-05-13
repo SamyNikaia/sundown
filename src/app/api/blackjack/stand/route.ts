@@ -13,7 +13,7 @@ export async function POST() {
       where: { userId: me.id, status: 'PLAYING' },
       select: { id: true, bet: true, state: true },
     });
-    if (!hand) return { error: 'No hand in play' as const };
+    if (!hand) return { error: 'Aucune main en cours' as const };
 
     const state = hand.state as unknown as HandState;
     dealerPlay(state);

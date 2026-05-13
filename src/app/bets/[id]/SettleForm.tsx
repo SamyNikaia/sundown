@@ -15,21 +15,21 @@ export function SettleForm({
 
   return (
     <form action={formAction} className="card-soft p-5 space-y-3">
-      <p className="text-xs uppercase tracking-[0.32em] text-cream/55">Resolve</p>
+      <p className="text-xs uppercase tracking-[0.32em] text-ink-700/65">Régler le pari</p>
       <input type="hidden" name="betId" value={betId} />
       <input type="hidden" name="optionId" value={optionId} />
       <select
         value={optionId}
         onChange={(e) => setOptionId(e.target.value)}
-        className="w-full rounded-lg border border-white/10 bg-ink-900/80 px-3 py-2 text-cream focus:border-gold-300/60 focus:outline-none focus:ring-2 focus:ring-gold-300/30"
+        className="input py-2"
       >
         {options.map((o) => (
           <option key={o.id} value={o.id}>{o.label}</option>
         ))}
       </select>
       <FormError message={state?.error} />
-      <SubmitButton className="w-full" pendingLabel="Settling…">
-        Call it
+      <SubmitButton className="w-full" pendingLabel="Réglage…">
+        Trancher
       </SubmitButton>
     </form>
   );

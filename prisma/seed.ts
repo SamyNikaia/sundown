@@ -11,26 +11,28 @@ type Market = {
 };
 
 const MARKETS: Market[] = [
-  { title: 'Lakers beat the Warriors next time they meet?', category: 'NBA', closesInDays: 14, options: ['Yes', 'No'] },
-  { title: 'PSG win the next match?',                       category: 'Football', closesInDays: 7, options: ['Yes', 'No'] },
-  { title: 'Real Madrid win La Liga this season?',          category: 'Football', closesInDays: 60, options: ['Yes', 'No'] },
-  { title: 'Mercedes top constructors at the next GP?',     category: 'F1', closesInDays: 21, options: ['Mercedes', 'Red Bull', 'Ferrari', 'Other'] },
-  { title: 'Bitcoin closes above $120k this Friday?',       category: 'Crypto', closesInDays: 5, options: ['Yes', 'No'] },
-  { title: 'It rains in Los Angeles in the next 48h?',      category: 'Weather', closesInDays: 2, options: ['Yes', 'No'] },
-  { title: 'Apple announces a new product this quarter?',   category: 'Tech', closesInDays: 30, options: ['Yes', 'No'] },
-  { title: 'Next Oscar Best Picture is a sequel?',          category: 'Culture', closesInDays: 120, options: ['Yes', 'No'] },
+  { title: 'Les Lakers battent les Warriors à leur prochaine rencontre ?', category: 'NBA',      closesInDays: 14,  options: ['Oui', 'Non'] },
+  { title: 'Le PSG gagne son prochain match ?',                            category: 'Football', closesInDays: 7,   options: ['Oui', 'Non'] },
+  { title: 'Le Real Madrid termine champion de la Liga cette saison ?',    category: 'Football', closesInDays: 60,  options: ['Oui', 'Non'] },
+  { title: 'Qui gagne le prochain Grand Prix ?',                           category: 'F1',       closesInDays: 21,  options: ['Mercedes', 'Red Bull', 'Ferrari', 'Autre'] },
+  { title: 'Le Bitcoin clôture au-dessus de 120k$ vendredi ?',             category: 'Crypto',   closesInDays: 5,   options: ['Oui', 'Non'] },
+  { title: 'Il pleut à Los Angeles dans les 48 prochaines heures ?',        category: 'Météo',    closesInDays: 2,   options: ['Oui', 'Non'] },
+  { title: 'Apple annonce un nouveau produit ce trimestre ?',              category: 'Tech',     closesInDays: 30,  options: ['Oui', 'Non'] },
+  { title: 'Le prochain Oscar du meilleur film est une suite ?',           category: 'Culture',  closesInDays: 120, options: ['Oui', 'Non'] },
 ];
 
 async function main() {
-  console.log('seeding public markets…');
-  const now = Date.now();
+  console.log('seed des marchés publics…');
+  // remove untouched public markets so reseeding doesn't accumulate duplicates;
+  // anything with a real wager on it stays safe.
+  await db.bet.deleteMany({ where: { isPublic: true, wagers: { none: {} } } });
 
+  const now = Date.now();
   for (const m of MARKETS) {
     const existing = await db.bet.findFirst({
       where: { title: m.title, isPublic: true },
     });
     if (existing) continue;
-
     await db.bet.create({
       data: {
         title: m.title,
@@ -43,8 +45,7 @@ async function main() {
     });
     console.log(`  + ${m.title}`);
   }
-
-  console.log('done.');
+  console.log('terminé.');
 }
 
 main()

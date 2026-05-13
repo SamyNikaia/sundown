@@ -11,10 +11,10 @@ export type ActionResult = { error?: string };
 
 const CreateBetSchema = z.object({
   groupId: z.string().min(1),
-  title: z.string().min(4, 'Title: 4 characters minimum').max(140),
+  title: z.string().min(4, 'Titre : 4 caractères minimum').max(140),
   description: z.string().max(500).optional(),
-  options: z.array(z.string().min(1).max(40)).min(2, 'At least two options').max(8, 'At most eight options'),
-  closesAt: z.string().min(1, 'Deadline required'),
+  options: z.array(z.string().min(1).max(40)).min(2, 'Au moins deux options').max(8, 'Au plus huit options'),
+  closesAt: z.string().min(1, 'Date de clôture requise'),
 });
 
 export async function createBetAction(
@@ -31,18 +31,18 @@ export async function createBetAction(
     options: optionsRaw,
     closesAt: form.get('closesAt'),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Entrée invalide' };
 
   const { groupId, title, description, options, closesAt } = parsed.data;
   const closes = new Date(closesAt);
-  if (Number.isNaN(closes.getTime())) return { error: 'Invalid deadline' };
-  if (closes.getTime() < Date.now() + 60_000) return { error: 'Deadline must be in the future' };
+  if (Number.isNaN(closes.getTime())) return { error: 'Date de clôture invalide' };
+  if (closes.getTime() < Date.now() + 60_000) return { error: 'La clôture doit être dans le futur' };
 
   const member = await db.groupMember.findUnique({
     where: { groupId_userId: { groupId, userId: me.id } },
     select: { groupId: true },
   });
-  if (!member) return { error: 'You are not in this group' };
+  if (!member) return { error: 'Tu ne fais pas partie de ce cercle' };
 
   const bet = await db.bet.create({
     data: {
@@ -64,7 +64,7 @@ export async function createBetAction(
 const WagerSchema = z.object({
   betId: z.string().min(1),
   optionId: z.string().min(1),
-  amount: z.coerce.number().int().positive('Amount must be positive').max(1_000_000),
+  amount: z.coerce.number().int().positive('La mise doit être positive').max(1_000_000),
 });
 
 export async function wagerAction(
@@ -77,7 +77,7 @@ export async function wagerAction(
     optionId: form.get('optionId'),
     amount: form.get('amount'),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Entrée invalide' };
 
   const { betId, optionId, amount } = parsed.data;
 
@@ -88,17 +88,17 @@ export async function wagerAction(
       options: { where: { id: optionId }, select: { id: true } },
     },
   });
-  if (!bet) return { error: 'Bet not found' };
-  if (bet.status !== 'OPEN') return { error: 'Bet is closed' };
-  if (bet.closesAt.getTime() < Date.now()) return { error: 'Deadline passed' };
-  if (bet.options.length === 0) return { error: 'Invalid option' };
+  if (!bet) return { error: 'Pari introuvable' };
+  if (bet.status !== 'OPEN') return { error: 'Le pari est clos' };
+  if (bet.closesAt.getTime() < Date.now()) return { error: 'La clôture est passée' };
+  if (bet.options.length === 0) return { error: 'Option invalide' };
 
   if (!bet.isPublic && bet.groupId) {
     const member = await db.groupMember.findUnique({
       where: { groupId_userId: { groupId: bet.groupId, userId: me.id } },
       select: { groupId: true },
     });
-    if (!member) return { error: 'You are not in this group' };
+    if (!member) return { error: 'Tu ne fais pas partie de ce cercle' };
   }
 
   try {
@@ -115,7 +115,7 @@ export async function wagerAction(
       });
     });
   } catch (e) {
-    if (e instanceof InsufficientFundsError) return { error: 'Not enough gold' };
+    if (e instanceof InsufficientFundsError) return { error: 'Solde insuffisant' };
     throw e;
   }
 
@@ -137,7 +137,7 @@ export async function settleBetAction(
     betId: form.get('betId'),
     optionId: form.get('optionId'),
   });
-  if (!parsed.success) return { error: 'Invalid input' };
+  if (!parsed.success) return { error: 'Entrée invalide' };
 
   const { betId, optionId } = parsed.data;
 
@@ -150,16 +150,16 @@ export async function settleBetAction(
       wagers: { select: { id: true, userId: true, optionId: true, amount: true } },
     },
   });
-  if (!bet) return { error: 'Bet not found' };
+  if (!bet) return { error: 'Pari introuvable' };
   if (bet.status === 'RESOLVED' || bet.status === 'CANCELED') {
-    return { error: 'Already settled' };
+    return { error: 'Déjà réglé' };
   }
 
   const canResolve =
     bet.createdById === me.id || bet.group?.ownerId === me.id;
-  if (!canResolve) return { error: 'Only the creator or the group owner can settle' };
+  if (!canResolve) return { error: 'Seul le créateur ou le propriétaire du cercle peut trancher' };
 
-  if (!bet.options.some((o) => o.id === optionId)) return { error: 'Invalid option' };
+  if (!bet.options.some((o) => o.id === optionId)) return { error: 'Option invalide' };
 
   const winners = bet.wagers.filter((w) => w.optionId === optionId);
   const total = bet.wagers.reduce((s, w) => s + w.amount, 0);

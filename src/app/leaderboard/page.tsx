@@ -18,9 +18,9 @@ export default async function LeaderboardPage() {
   ]);
 
   type Stat = { user: { id: string; username: string }; bets: number; net: number; winRate: number };
-  const map = new Map<string, { wins: number; bets: number; net: number; username: string }>();
+  const map = new Map<string, { wins: number; bets: number; net: number }>();
   for (const w of allWagers) {
-    const cur = map.get(w.userId) ?? { wins: 0, bets: 0, net: 0, username: '' };
+    const cur = map.get(w.userId) ?? { wins: 0, bets: 0, net: 0 };
     cur.bets += 1;
     cur.net += (w.payout ?? 0) - w.amount;
     if ((w.payout ?? 0) > w.amount) cur.wins += 1;
@@ -53,22 +53,22 @@ export default async function LeaderboardPage() {
     <AppShell>
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.32em] text-gold-300/70">Hall of fame</p>
-          <h1 className="mt-2 font-display text-5xl font-bold text-cream">Leaderboard</h1>
+          <p className="text-xs uppercase tracking-[0.32em] text-gold-700/75">Salle des trophées</p>
+          <h1 className="mt-2 font-display text-5xl font-semibold italic text-ink-900">Classement</h1>
         </div>
       </header>
       <section className="mt-10 grid gap-6 lg:grid-cols-2">
         <div className="card-soft overflow-hidden">
-          <div className="border-b border-white/10 px-6 py-4">
-            <p className="text-xs uppercase tracking-[0.32em] text-gold-300/70">Richest holders</p>
+          <div className="border-b border-ink-700/10 px-6 py-4">
+            <p className="text-xs uppercase tracking-[0.32em] text-gold-700/75">Les plus riches</p>
           </div>
           <table className="w-full text-sm">
             <tbody>
               {byGold.map((u, i) => (
-                <tr key={u.id} className={u.id === me.id ? 'bg-gold-300/5' : ''}>
-                  <td className="px-6 py-3 text-cream/55 w-12">{i + 1}</td>
-                  <td className="px-2 py-3 text-cream">@{u.username}</td>
-                  <td className="px-6 py-3 text-right text-gold-200">
+                <tr key={u.id} className={u.id === me.id ? 'bg-gold-500/8' : ''}>
+                  <td className="px-6 py-3 text-ink-700/55 w-12">{i + 1}</td>
+                  <td className="px-2 py-3 text-ink-900">@{u.username}</td>
+                  <td className="px-6 py-3 text-right text-gold-700">
                     <span className="inline-flex items-center gap-1.5">
                       <GoldCoin size={12} /> {fmtGold(u.gold)}
                     </span>
@@ -80,31 +80,31 @@ export default async function LeaderboardPage() {
         </div>
 
         <div className="card-soft overflow-hidden">
-          <div className="border-b border-white/10 px-6 py-4">
-            <p className="text-xs uppercase tracking-[0.32em] text-gold-300/70">Best bettors</p>
-            <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-cream/45">
-              by net profit on resolved markets
+          <div className="border-b border-ink-700/10 px-6 py-4">
+            <p className="text-xs uppercase tracking-[0.32em] text-gold-700/75">Meilleurs parieurs</p>
+            <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-ink-700/50">
+              au gain net sur les paris réglés
             </p>
           </div>
           {byNet.length === 0 && (
-            <div className="px-6 py-10 text-center text-cream/55">
-              No resolved bets yet — come back after the first round.
+            <div className="px-6 py-10 text-center text-ink-700/60">
+              Aucun pari réglé pour l&apos;instant — reviens après la première manche.
             </div>
           )}
           <table className="w-full text-sm">
             <tbody>
               {byNet.map((s, i) => (
-                <tr key={s.user.id} className={s.user.id === me.id ? 'bg-gold-300/5' : ''}>
-                  <td className="px-6 py-3 text-cream/55 w-12">{i + 1}</td>
-                  <td className="px-2 py-3 text-cream">@{s.user.username}</td>
-                  <td className="px-2 py-3 text-cream/55 text-xs uppercase tracking-[0.18em]">
-                    {Math.round(s.winRate * 100)}% · {s.bets} bets
+                <tr key={s.user.id} className={s.user.id === me.id ? 'bg-gold-500/8' : ''}>
+                  <td className="px-6 py-3 text-ink-700/55 w-12">{i + 1}</td>
+                  <td className="px-2 py-3 text-ink-900">@{s.user.username}</td>
+                  <td className="px-2 py-3 text-ink-700/55 text-xs uppercase tracking-[0.18em]">
+                    {Math.round(s.winRate * 100)}% · {s.bets} paris
                   </td>
                   <td className="px-6 py-3 text-right">
                     <span className={
                       s.net >= 0
-                        ? 'inline-flex items-center gap-1 text-palm-300'
-                        : 'inline-flex items-center gap-1 text-hotpink'
+                        ? 'inline-flex items-center gap-1 text-palm-700'
+                        : 'inline-flex items-center gap-1 text-rose-700'
                     }>
                       <GoldCoin size={12} />
                       {s.net >= 0 ? '+' : ''}{fmtGold(s.net)}

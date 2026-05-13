@@ -10,14 +10,14 @@ import { SESSION_COOKIE, SESSION_MAX_AGE, signSession } from '@/lib/session';
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
 
 const SignupSchema = z.object({
-  username: z.string().regex(USERNAME_RE, 'Username: 3–20 chars, letters/digits/underscore'),
-  email: z.string().email('Invalid email'),
-  password: z.string().min(8, 'Password: 8 characters minimum'),
+  username: z.string().regex(USERNAME_RE, 'Pseudo : 3–20 caractères, lettres/chiffres/underscore'),
+  email: z.string().email('Email invalide'),
+  password: z.string().min(8, 'Mot de passe : 8 caractères minimum'),
 });
 
 const LoginSchema = z.object({
-  identifier: z.string().min(1, 'Username or email required'),
-  password: z.string().min(1, 'Password required'),
+  identifier: z.string().min(1, 'Pseudo ou email requis'),
+  password: z.string().min(1, 'Mot de passe requis'),
 });
 
 export type ActionResult = { error?: string };
@@ -39,7 +39,7 @@ export async function signupAction(_: ActionResult | null, form: FormData): Prom
     email: form.get('email'),
     password: form.get('password'),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Entrée invalide' };
 
   const { username, email, password } = parsed.data;
   const existing = await db.user.findFirst({
@@ -50,8 +50,8 @@ export async function signupAction(_: ActionResult | null, form: FormData): Prom
     return {
       error:
         existing.username === username
-          ? 'Username already taken'
-          : 'Email already registered',
+          ? 'Ce pseudo est déjà pris'
+          : 'Cet email est déjà utilisé',
     };
   }
 
@@ -76,7 +76,7 @@ export async function loginAction(_: ActionResult | null, form: FormData): Promi
     identifier: form.get('identifier'),
     password: form.get('password'),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Entrée invalide' };
 
   const { identifier, password } = parsed.data;
   const user = await db.user.findFirst({
@@ -85,10 +85,10 @@ export async function loginAction(_: ActionResult | null, form: FormData): Promi
       : { username: identifier },
     select: { id: true, username: true, passwordHash: true },
   });
-  if (!user) return { error: 'No account matches those credentials' };
+  if (!user) return { error: 'Identifiants invalides' };
 
   const ok = await bcrypt.compare(password, user.passwordHash);
-  if (!ok) return { error: 'No account matches those credentials' };
+  if (!ok) return { error: 'Identifiants invalides' };
 
   await setSessionCookie(user.id, user.username);
   redirect('/dashboard');

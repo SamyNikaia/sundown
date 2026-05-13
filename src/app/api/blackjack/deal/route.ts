@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   });
   if (live) {
     return NextResponse.json(
-      { error: 'You already have a hand in play. Finish it first.' },
+      { error: 'Tu as déjà une main en cours. Termine-la d’abord.' },
       { status: 400 },
     );
   }
@@ -110,7 +110,7 @@ export async function POST(req: Request) {
     return NextResponse.json(result);
   } catch (e) {
     if (e instanceof InsufficientFundsError) {
-      return NextResponse.json({ error: 'Not enough gold' }, { status: 400 });
+      return NextResponse.json({ error: 'Solde insuffisant' }, { status: 400 });
     }
     throw e;
   }

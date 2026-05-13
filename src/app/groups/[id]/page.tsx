@@ -6,6 +6,13 @@ import { requireUser } from '@/lib/auth';
 import { CreateBetForm } from './CreateBetForm';
 import { GoldCoin, fmtGold } from '@/components/GoldCoin';
 
+const STATUS_LABELS: Record<string, string> = {
+  OPEN: 'OUVERT',
+  CLOSED: 'CLÔTURÉ',
+  RESOLVED: 'RÉGLÉ',
+  CANCELED: 'ANNULÉ',
+};
+
 export default async function GroupPage({ params }: { params: { id: string } }) {
   const me = await requireUser();
 
@@ -36,27 +43,27 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
     <AppShell>
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.32em] text-gold-300/70">Group</p>
-          <h1 className="mt-2 font-display text-5xl font-bold text-cream">{group.name}</h1>
-          <p className="mt-2 text-sm text-cream/55">
-            {group.members.length} members · {group.bets.length} bets
+          <p className="text-xs uppercase tracking-[0.32em] text-gold-700/75">Cercle</p>
+          <h1 className="mt-2 font-display text-5xl font-semibold italic text-ink-900">{group.name}</h1>
+          <p className="mt-2 text-sm text-ink-700/65">
+            {group.members.length} membres · {group.bets.length} paris
             {group.ownerId === me.id && (
-              <span className="ml-2 text-gold-300/80">· you own this</span>
+              <span className="ml-2 text-gold-700/85">· vous êtes le propriétaire</span>
             )}
           </p>
         </div>
-        <div className="rounded-2xl border border-gold-300/30 bg-ink-900/80 px-5 py-3 text-center shadow-gold">
-          <p className="text-[10px] uppercase tracking-[0.32em] text-gold-300/70">Invite code</p>
-          <p className="mt-1 font-mono text-2xl tracking-[0.32em] text-gold-100 glow-gold">{group.joinCode}</p>
+        <div className="rounded-2xl border border-gold-500/40 bg-white/80 px-5 py-3 text-center shadow-gold">
+          <p className="text-[10px] uppercase tracking-[0.32em] text-gold-700/75">Code d&apos;invitation</p>
+          <p className="mt-1 font-mono text-2xl tracking-[0.32em] text-gold-700">{group.joinCode}</p>
         </div>
       </header>
 
       <section className="mt-10 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
-          <h2 className="font-display text-xl font-bold text-gold-100">Bets in this room</h2>
+          <h2 className="font-display text-2xl font-semibold italic text-ink-900">Paris du cercle</h2>
           {group.bets.length === 0 && (
-            <div className="card-soft p-6 text-cream/65">
-              Nothing on the table yet. Open one →
+            <div className="card-soft p-6 text-ink-700/75">
+              Aucun pari sur la table. Ouvres-en un →
             </div>
           )}
           {group.bets.map((b) => {
@@ -65,12 +72,12 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
               <Link
                 key={b.id}
                 href={`/bets/${b.id}`}
-                className="card flex items-center justify-between gap-4 px-6 py-5 transition hover:border-gold-300/60"
+                className="card flex items-center justify-between gap-4 px-6 py-5 transition hover:border-gold-500/55"
               >
                 <div className="min-w-0">
-                  <p className="font-display text-lg font-bold text-cream">{b.title}</p>
-                  <p className="mt-1 text-xs uppercase tracking-[0.22em] text-cream/55">
-                    {b._count.wagers} wagers · closes {b.closesAt.toLocaleString()}
+                  <p className="font-display text-xl font-semibold italic text-ink-900">{b.title}</p>
+                  <p className="mt-1 text-xs uppercase tracking-[0.22em] text-ink-700/60">
+                    {b._count.wagers} mises · clôture le {b.closesAt.toLocaleString('fr-FR')}
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
@@ -79,10 +86,10 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
                     : b.status === 'RESOLVED' ? 'pill'
                     : 'pill-hot'
                   }>
-                    {b.status}
+                    {STATUS_LABELS[b.status] ?? b.status}
                   </span>
-                  <span className="flex items-center gap-1 text-sm text-gold-200">
-                    <GoldCoin size={12} /> {fmtGold(pool)} pool
+                  <span className="flex items-center gap-1 text-sm text-gold-700">
+                    <GoldCoin size={12} /> {fmtGold(pool)} en jeu
                   </span>
                 </div>
               </Link>
@@ -93,12 +100,12 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
         <div className="space-y-6">
           <CreateBetForm groupId={group.id} />
           <div className="card-soft p-5">
-            <p className="text-xs uppercase tracking-[0.32em] text-cream/55">Members</p>
+            <p className="text-xs uppercase tracking-[0.32em] text-ink-700/65">Membres</p>
             <ul className="mt-3 space-y-2 text-sm">
               {group.members.map((m) => (
                 <li key={m.user.id} className="flex items-center justify-between">
-                  <span className="text-cream">@{m.user.username}{m.user.id === me.id && ' (you)'}</span>
-                  <span className="flex items-center gap-1 text-gold-200">
+                  <span className="text-ink-900">@{m.user.username}{m.user.id === me.id && ' (vous)'}</span>
+                  <span className="flex items-center gap-1 text-gold-700">
                     <GoldCoin size={11} /> {fmtGold(m.user.gold)}
                   </span>
                 </li>

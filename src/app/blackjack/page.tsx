@@ -37,10 +37,10 @@ export default async function BlackjackPage() {
     <AppShell>
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.32em] text-gold-300/70">The Felt</p>
-          <h1 className="mt-2 font-display text-5xl font-bold text-cream">Blackjack</h1>
-          <p className="mt-2 text-sm text-cream/55">
-            Six-deck shoe · dealer stands on all 17 · blackjack pays 3:2
+          <p className="text-xs uppercase tracking-[0.32em] text-gold-700/75">Le salon privé</p>
+          <h1 className="mt-2 font-display text-5xl font-semibold italic text-ink-900">Blackjack</h1>
+          <p className="mt-2 text-sm text-ink-700/65">
+            Sabot 6 jeux · le croupier reste à 17 · blackjack paie 3 contre 2
           </p>
         </div>
       </header>

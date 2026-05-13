@@ -8,7 +8,7 @@ import { requireUser } from '@/lib/auth';
 import { joinCode } from '@/lib/codes';
 
 const CreateSchema = z.object({
-  name: z.string().min(2, 'Name: 2 characters minimum').max(40, 'Name: 40 characters max'),
+  name: z.string().min(2, 'Nom : 2 caractères minimum').max(40, 'Nom : 40 caractères max'),
 });
 
 const JoinSchema = z.object({
@@ -23,7 +23,7 @@ export async function createGroupAction(
 ): Promise<ActionResult> {
   const me = await requireUser();
   const parsed = CreateSchema.safeParse({ name: form.get('name') });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Invalid input' };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Entrée invalide' };
 
   let code = joinCode();
   for (let i = 0; i < 5; i++) {
@@ -52,13 +52,13 @@ export async function joinGroupAction(
 ): Promise<ActionResult> {
   const me = await requireUser();
   const parsed = JoinSchema.safeParse({ code: form.get('code') });
-  if (!parsed.success) return { error: 'Enter a valid code' };
+  if (!parsed.success) return { error: 'Code invalide' };
 
   const group = await db.group.findUnique({
     where: { joinCode: parsed.data.code },
     select: { id: true, members: { where: { userId: me.id }, select: { userId: true } } },
   });
-  if (!group) return { error: 'No group matches that code' };
+  if (!group) return { error: 'Aucun cercle ne correspond à ce code' };
 
   if (group.members.length === 0) {
     await db.groupMember.create({ data: { groupId: group.id, userId: me.id } });
