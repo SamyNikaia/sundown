@@ -78,14 +78,10 @@ const config: Config = {
           to: { opacity: '1', transform: 'translateY(0)' },
         },
         deal: {
-          '0%':   { opacity: '0', transform: 'translate(180px, -120px) rotate(-22deg) scale(0.85)' },
-          '60%':  { opacity: '1' },
+          '0%':   { opacity: '0', transform: 'translate(420px, -280px) rotate(32deg) scale(0.86)' },
+          '15%':  { opacity: '1' },
+          '88%':  { transform: 'translate(0, 4px) rotate(0deg) scale(1.04)' },
           '100%': { opacity: '1', transform: 'translate(0, 0) rotate(0deg) scale(1)' },
-        },
-        flipReveal: {
-          '0%':   { transform: 'rotateY(180deg) scale(0.95)', opacity: '0' },
-          '40%':  { opacity: '1' },
-          '100%': { transform: 'rotateY(0) scale(1)', opacity: '1' },
         },
         winPulse: {
           '0%, 100%': { boxShadow: '0 0 0 0 rgba(201, 160, 98, 0)' },
@@ -103,8 +99,7 @@ const config: Config = {
       },
       animation: {
         rise: 'rise 320ms ease-out both',
-        deal: 'deal 460ms cubic-bezier(.2,.8,.2,1) both',
-        'flip-reveal': 'flipReveal 520ms cubic-bezier(.2,.8,.2,1) both',
+        deal: 'deal 420ms cubic-bezier(.2,.85,.4,1) both',
         'win-pulse': 'winPulse 1.6s ease-in-out',
         'loss-shake': 'lossShake 420ms ease-in-out',
         shimmer: 'shimmer 2.4s ease-in-out infinite',
