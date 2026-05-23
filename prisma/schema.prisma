@@ -24,6 +24,11 @@ enum HandStatus {
   BLACKJACK
 }
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
 enum TxReason {
   SIGNUP_BONUS
   WAGER_DEBIT
@@ -41,6 +46,7 @@ model User {
   email        String   @unique
   passwordHash String
   gold         Int      @default(1000)
+  role         UserRole @default(USER)
   createdAt    DateTime @default(now())
 
   groupsOwned  Group[]         @relation("group_owner")

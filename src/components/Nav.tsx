@@ -10,7 +10,9 @@ const ITEMS = [
   { href: '/leaderboard', label: 'Classement' },
 ];
 
-export function Nav({ username, gold }: { username: string; gold: number }) {
+export function Nav({
+  username, gold, isAdmin,
+}: { username: string; gold: number; isAdmin: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b border-ink-700/10 bg-cream/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4">
@@ -32,6 +34,14 @@ export function Nav({ username, gold }: { username: string; gold: number }) {
               {it.label}
             </Link>
           ))}
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="rounded-full border border-rose-500/45 px-3 py-1.5 text-rose-700 transition hover:bg-rose-500/10"
+            >
+              Admin
+            </Link>
+          )}
         </nav>
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-2 rounded-full border border-gold-500/40 bg-white/70 px-3 py-1.5 text-sm font-medium tracking-wide text-gold-900 shadow-gold">

@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { isEnvAdmin } from '@/lib/auth';
 import { SESSION_COOKIE, SESSION_MAX_AGE, signSession } from '@/lib/session';
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
@@ -58,7 +59,13 @@ export async function signupAction(_: ActionResult | null, form: FormData): Prom
   const passwordHash = await bcrypt.hash(password, 11);
   const user = await db.$transaction(async (tx) => {
     const u = await tx.user.create({
-      data: { username, email: email.toLowerCase(), passwordHash, gold: 1000 },
+      data: {
+        username,
+        email: email.toLowerCase(),
+        passwordHash,
+        gold: 1000,
+        role: isEnvAdmin(username) ? 'ADMIN' : 'USER',
+      },
       select: { id: true, username: true },
     });
     await tx.transaction.create({
